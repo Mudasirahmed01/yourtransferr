@@ -18,3 +18,6 @@ test('old backend files are deleted', () => { for (const f of ['worker', 'server
 test('background video slot: both formats, poster, autoplay muted loop playsinline, hidden on phones', () => {
   const h = rd('public/index.html'); for (const s of ['/loop.webm', '/loop.mp4', 'poster="/poster.jpg"', 'autoplay muted loop playsinline', 'max-width:750px']) assert.ok(h.includes(s), s); });
 test('P2P uses Trystero public torrent trackers + Nostr relays, no signalling server of our own', () => { const e = rd('src/entry.js'); assert.ok(/@trystero-p2p\/torrent/.test(e) && /from 'trystero'/.test(e)); assert.ok(!/wss?:\/\/|relayConfig|urls/.test(e)); });
+test('SEO basics: meta, canonical, social tags, structured data, robots, sitemap, manifest, icons', () => {
+  const h = rd('public/index.html'); for (const s of ['<meta name="description"', 'rel="canonical"', 'og:title', 'og:image', 'twitter:card', 'application/ld+json', 'rel="icon"', 'rel="manifest"', '<h1>']) assert.ok(h.includes(s), s);
+  for (const f of ['robots.txt', 'sitemap.xml', 'site.webmanifest', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'og-image.png']) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f); });

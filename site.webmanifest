@@ -1,0 +1,21 @@
+{
+  "name": "Your Transfer",
+  "short_name": "Your Transfer",
+  "description": "Send any file straight from one device to another with a short code or QR. No upload, no account. Both devices just need to be online.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#120F11",
+  "background_color": "#120F11",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
