@@ -1,53 +1,73 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Transfer</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120F11"><title>Your Transfer</title>
 <script src="/qrcode.js"></script>
 <style>
-:root{--iv:#FAF9F6;--bu:#641F35;--gr:#202124;--st:#EAE7E2;--ok:#34745B}*{box-sizing:border-box}
-body{margin:0;background:var(--iv);color:var(--gr);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
-main{max-width:520px;margin:0 auto;padding:36px 20px}h1{font-size:28px;font-weight:600;margin:0}.sub{color:#5f6368;margin:4px 0 24px}
-.tabs{display:flex;background:var(--st);border-radius:12px;padding:4px;margin-bottom:20px}
-.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font:inherit;cursor:pointer;color:var(--gr)}.tabs .on{background:var(--iv);font-weight:600}
-.card{background:#fff;border:1px solid var(--st);border-radius:16px;padding:20px;margin-bottom:16px}.hide{display:none!important}
-.drop{border:1.5px dashed #c9c4bc;border-radius:14px;padding:28px;text-align:center}.drop.over{border-color:var(--bu)}
-button.p{background:var(--bu);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer;width:100%}
-button.g{background:var(--st);color:var(--gr);border:0;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}button:disabled{opacity:.5}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--st);border-radius:10px;font:inherit;background:var(--iv);margin:6px 0 12px}
-label{font-size:14px;color:#5f6368}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.seg{display:flex;gap:8px;margin-bottom:14px}
-.seg label{flex:1;border:1px solid var(--st);border-radius:10px;padding:10px;text-align:center;cursor:pointer;color:var(--gr)}.seg input{display:none}.seg label.on{border-color:var(--bu);color:var(--bu);font-weight:600}
-.bar{height:8px;background:var(--st);border-radius:8px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--bu);transition:width .2s}
-.ok .bar i{background:var(--ok)}.ok b{color:var(--ok)}.code{font-size:40px;letter-spacing:6px;font-weight:600;color:var(--bu);text-align:center}.err{color:var(--bu)}small{color:#5f6368}
+:root{--bg:#120F11;--iv:#FAF9F6;--bu:#641F35;--bu2:#86304D;--st:#EAE7E2;--gr:#202124;--ok:#3E9A77;--mut:#B8B3AC;--line:rgba(234,231,226,.16);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--iv);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+/* Background video: drop loop.webm, loop.mp4 and poster.jpg into /public. The poster (plus soft gradients) shows until the video plays, and on phones. */
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;background:url("/poster.jpg") center/cover,radial-gradient(60% 50% at 18% 12%,rgba(134,48,77,.45),transparent 70%),radial-gradient(50% 45% at 85% 90%,rgba(100,31,53,.4),transparent 70%),var(--bg)}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity 1.2s}.bg.on{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.6));z-index:-1}
+@media(max-width:750px){.bg{display:none}}
+.content{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:22px 20px 36px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{font:600 19px var(--serif);letter-spacing:.01em}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(18,15,17,.5);color:var(--st)}.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.pill.off i{background:#E07A8F}
+h1{font:500 clamp(30px,7vw,44px)/1.1 var(--serif);letter-spacing:-.01em;margin:44px 0 12px}.sub{color:var(--mut);max-width:46ch;margin:0}
+.tabs{display:flex;gap:6px;margin:26px 0 14px;padding:5px;border-radius:16px;background:rgba(18,15,17,.55);border:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:12px;border-radius:12px;font:inherit;cursor:pointer}.tabs .on{background:var(--bu);color:var(--iv);font-weight:600}
+.card{background:rgba(32,33,36,.68);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}.hide{display:none!important}
+.drop{border:1.5px dashed rgba(234,231,226,.3);border-radius:22px;min-height:230px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--bu2);background:rgba(100,31,53,.35)}.drop b{font:500 24px var(--serif)}.drop p{margin:0;color:var(--mut)}.drop .acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button.p{background:var(--bu);color:var(--iv);border:1px solid rgba(250,249,246,.2);border-radius:14px;padding:13px 18px;font:inherit;font-weight:600;cursor:pointer;width:100%}button.p:hover{background:var(--bu2)}
+button.g{background:rgba(234,231,226,.1);color:var(--iv);border:1px solid var(--line);border-radius:11px;padding:8px 14px;font:inherit;cursor:pointer}button.g:hover{background:rgba(234,231,226,.18)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,.drop:focus-visible{outline:2px solid var(--st);outline-offset:2px}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:rgba(18,15,17,.6);color:var(--iv);margin:6px 0 12px}
+label{font-size:14px;color:var(--mut)}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.row input{margin:0}
+.bar{height:8px;background:rgba(234,231,226,.14);border-radius:8px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bu2),#CF7C98);transition:width .2s}
+.ok .bar i{background:var(--ok)}.ok b{color:#7FD1AF}.err{color:#F3A9BE}.mut,small{color:var(--mut)}
+.code{font:500 clamp(34px,10vw,54px)/1 var(--serif);letter-spacing:.12em;text-align:center;padding:20px 8px 20px 20px;margin:12px 0;border-radius:16px;background:rgba(100,31,53,.5);border:1px solid rgba(250,249,246,.14)}
+#qr{width:176px;margin:14px auto;background:#fff;border-radius:12px;padding:8px}
+video#qv{width:100%;border-radius:12px;margin-top:10px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:22px}
 </style>
-<main><h1>Your Transfer</h1><p class="sub">Private file sharing, no account needed.</p>
-<div class="tabs"><button id="tS" class="on">Sender</button><button id="tR">Receiver</button></div>
+<section class="hero">
+<video class="bg" autoplay muted loop playsinline preload="none" poster="/poster.jpg" aria-hidden="true" data-webm="/loop.webm" data-mp4="/loop.mp4"></video>
+<main class="content">
+<header><span class="logo">Your Transfer</span><span class="pill" id="net"><i></i><span>Both devices must be online</span></span></header>
+<h1>Send a file straight to another device.</h1>
+<p class="sub">Nothing is uploaded. The file travels directly from one browser to the other, so both devices need to stay online with this page open.</p>
+<div class="tabs"><button id="tS" class="on">Send</button><button id="tR">Receive</button></div>
 <section id="S">
- <div id="pick" class="card drop"><p>Drop files or a folder here</p><button class="g" onclick="fi.click()">Choose files</button> <button class="g" onclick="fo.click()">Choose folder</button><input id="fi" type="file" multiple class="hide"><input id="fo" type="file" webkitdirectory class="hide"><br><small>Up to 2 GB in total.</small></div>
- <div id="sel" class="card hide"><div class="row"><div><small>Your selection</small><div id="fn"></div></div><div style="white-space:nowrap"><button class="g" id="plus" title="Add more">+</button> <button class="g" id="clr">Clear</button></div></div><div id="pm" class="hide" style="margin-top:10px"><button class="g" onclick="fi.click()">Choose files</button> <button class="g" onclick="fo.click()">Choose folder</button></div></div>
- <div id="opts" class="card hide">
-  <div class="seg"><label class="on"><input type="radio" name="m" value="share" checked>Private link</label><label><input type="radio" name="m" value="p2p">Person to person</label></div>
-  <div id="shareOpts"><label>Link expires after</label><select id="exp"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="720">12 hours</option><option value="1440">24 hours</option></select>
-  <label>Owner PIN (if your site uses one)</label><input id="pin" type="password" autocomplete="off"><label>Password (optional)</label><input id="pw" type="password" autocomplete="new-password"></div>
-  <button class="p" id="go">Start</button></div>
+ <div id="pick" class="card drop" role="button" tabindex="0"><b>Drop files or a folder here</b><p>or click anywhere in this box to choose</p><div class="acts"><button class="g" onclick="fi.click()">Choose files</button><button class="g" onclick="fo.click()">Choose folder</button></div><small>Up to 2 GB in total. Several files are packed into one ZIP.</small><input id="fi" type="file" multiple class="hide"><input id="fo" type="file" webkitdirectory class="hide"></div>
+ <div id="sel" class="card hide"><div class="row"><div><small>Your selection</small><div id="fn"></div></div><div style="white-space:nowrap"><button class="g" id="plus" title="Add more">+</button> <button class="g" id="clr">Clear</button></div></div><div id="pm" class="hide" style="margin-top:10px"><button class="g" onclick="fi.click()">Choose files</button> <button class="g" onclick="fo.click()">Choose folder</button></div><button class="p" id="go" style="margin-top:16px">Create connection code</button></div>
  <div id="stS" class="card hide"></div><button class="g hide" id="cx" style="width:100%">Cancel transfer</button></section>
-<section id="R" class="hide"><div id="joinBox" class="card"><label>Pairing code</label><input id="code" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="p" id="join">Connect</button><button class="g" id="scan" style="width:100%;margin-top:10px">Scan QR code</button><video id="vid" class="hide" playsinline muted style="width:100%;border-radius:12px;margin-top:10px"></video></div><div id="stR" class="card hide"></div></section>
-<section id="D" class="hide"><div id="dl" class="card"></div></section></main>
+<section id="R" class="hide"><div id="joinBox" class="card"><label for="code">Code from the sender</label><input id="code" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="p" id="join">Connect</button><button class="g" id="scan" style="width:100%;margin-top:10px">Scan QR code</button><video id="qv" class="hide" playsinline muted></video></div><div id="stR" class="card hide"></div></section>
+<footer>Files go straight between the two browsers. We never receive or store them.</footer>
+</main></section>
 <script>
-const $=s=>document.querySelector(s),fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':(n/1e3).toFixed(0)+' KB',hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const $=s=>document.querySelector(s),fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':(n/1e3).toFixed(0)+' KB';
 const eta=s=>s<60?`${Math.max(1,Math.ceil(s))}s left`:s<3600?`${Math.ceil(s/60)} min left`:`${(s/3600).toFixed(1)} h left`;
-const info=(d,t,t0,cap=100,b0=0)=>{const p=t?Math.min(cap,Math.floor(d/t*100)):cap,sp=(d-b0)/((Date.now()-t0)/1e3||1);return `${p}% · ${fmt(d)} of ${fmt(t)}${d<t&&sp>0&&d>0?' · '+eta((t-d)/sp):''}`};
-const api=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong.');return j});
+const info=(d,t,t0)=>{const p=t?Math.min(100,Math.floor(d/t*100)):100,sp=d/((Date.now()-t0)/1e3||1);return `${p}%, ${fmt(d)} of ${fmt(t)}${d<t&&sp>0&&d>0?', '+eta((t-d)/sp):''}`};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let file=null,cancel=()=>{};
+// background video: only on wide screens, without reduced-motion or data-saver; otherwise the poster stays
+(()=>{const v=$('.bg');if(!matchMedia('(min-width:751px)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
+ for(const[t,s]of[['video/webm',v.dataset.webm],['video/mp4',v.dataset.mp4]]){const e=document.createElement('source');e.src=s;e.type=t;v.appendChild(e)}
+ v.lastChild.onerror=()=>v.remove();v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.load();v.play().catch(()=>{})})();
+const net=()=>{$('#net span').textContent=navigator.onLine?'Both devices must be online':'You are offline';$('#net').classList.toggle('off',!navigator.onLine)};addEventListener('online',net);addEventListener('offline',net);
+let file=null,cancelFn=null;
 function tab(r){$('#S').classList.toggle('hide',r);$('#R').classList.toggle('hide',!r);$('#tS').classList.toggle('on',!r);$('#tR').classList.toggle('on',r)}
 $('#tS').onclick=()=>tab(0);$('#tR').onclick=()=>tab(1);
 let sel=[];const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.'&&s!=='..').join('/'),LIM=2e9,MAXN=5000;
-function render(){const has=sel.length>0;$('#pick').classList.toggle('hide',has);$('#sel').classList.toggle('hide',!has);$('#opts').classList.toggle('hide',!has);$('#pm').classList.add('hide');if(!has)return;
+function render(){const has=sel.length>0;$('#pick').classList.toggle('hide',has);$('#sel').classList.toggle('hide',!has);$('#pm').classList.add('hide');if(!has)return;
  const g=new Map();for(const x of sel){const k=x.p.includes('/')?x.p.split('/')[0]+'/':x.p,o=g.get(k)||{n:0,s:0};o.n++;o.s+=x.f.size;g.set(k,o)}
- const rows=[...g].map(([k,o])=>k.endsWith('/')?`📁 ${esc(k.slice(0,-1))} · ${o.n} file${o.n>1?'s':''} · ${fmt(o.s)}`:`${esc(k)} · ${fmt(o.s)}`);
- $('#fn').innerHTML=rows.slice(0,5).join('<br>')+(rows.length>5?`<br><small>+ ${rows.length-5} more</small>`:'')+`<br><small>${sel.length} file${sel.length>1?'s':''} · ${fmt(sel.reduce((a,x)=>a+x.f.size,0))} total</small>`}
+ const rows=[...g].map(([k,o])=>k.endsWith('/')?`📁 ${esc(k.slice(0,-1))}, ${o.n} file${o.n>1?'s':''}, ${fmt(o.s)}`:`${esc(k)}, ${fmt(o.s)}`);
+ $('#fn').innerHTML=rows.slice(0,5).join('<br>')+(rows.length>5?`<br><small>+ ${rows.length-5} more</small>`:'')+`<br><small>${sel.length} file${sel.length>1?'s':''}, ${fmt(sel.reduce((a,x)=>a+x.f.size,0))} total</small>`}
 function add(l){const n=[...sel,...l];if(n.length>MAXN)return alert('Please choose fewer files (up to 5,000).');if(n.reduce((a,x)=>a+x.f.size,0)>LIM)return alert('Your selection is over the 2 GB limit.');sel=n;render()}
 const fromInput=i=>[...i.files].map(f=>({f,p:clean(f.webkitRelativePath||f.name)||f.name}));
 fi.onchange=()=>{add(fromInput(fi));fi.value=''};fo.onchange=()=>{add(fromInput(fo));fo.value=''};
-$('#plus').onclick=()=>$('#pm').classList.toggle('hide');$('#clr').onclick=()=>{sel=[];$('#stS').classList.add('hide');$('#cx').classList.add('hide');render()};
-const pk=$('#pick');pk.ondragover=e=>{e.preventDefault();pk.classList.add('over')};pk.ondragleave=()=>pk.classList.remove('over');
+$('#plus').onclick=()=>$('#pm').classList.toggle('hide');$('#clr').onclick=()=>{cancelFn&&cancelFn();sel=[];$('#stS').classList.add('hide');render()};
+const pk=$('#pick');pk.onclick=e=>{if(!e.target.closest('button'))fi.click()};pk.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
+pk.ondragover=e=>{e.preventDefault();pk.classList.add('over')};pk.ondragleave=()=>pk.classList.remove('over');
 async function walk(en,pre,out){if(en.isFile)out.push({f:await new Promise(r=>en.file(r)),p:clean(pre+en.name)});else if(en.isDirectory){const rd=en.createReader();for(;;){const b=await new Promise(r=>rd.readEntries(r));if(!b.length)break;for(const c of b)await walk(c,pre+en.name+'/',out)}}}
 pk.ondrop=async e=>{e.preventDefault();pk.classList.remove('over');const ens=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean),out=[];for(const en of ens)await walk(en,'',out);add(out)};
 //ZIP-START (store-only ZIP built from file Blobs; files are streamed for CRC and never loaded whole into memory)
@@ -68,76 +88,38 @@ async function prepare(box){if(sel.length===1)return sel[0].f;
   tops=new Set(list.map(x=>x.p.includes('/')?x.p.split('/')[0]:null));
  const z=await makeZip(list,(d,t)=>prog(box,`Preparing your files… ${Math.floor(d/t*100)}%`,d/t*100));
  z.name=(tops.size===1&&!tops.has(null)?[...tops][0]:'Your Transfer files')+'.zip';return z}
-document.querySelectorAll('input[name=m]').forEach(i=>i.onchange=()=>{document.querySelectorAll('.seg label').forEach(l=>l.classList.toggle('on',l.firstChild.checked));$('#shareOpts').classList.toggle('hide',i.value==='p2p')});
-let cancelFn=null,cx=false,xhr=null;const active=f=>{cancelFn=f;$('#cx').classList.toggle('hide',!f)};$('#cx').onclick=()=>cancelFn&&cancelFn();
-const useLink=()=>{document.querySelector('input[name=m][value=share]').click();$('#stS').classList.add('hide')};
-try{$('#pin').value=localStorage.getItem('yt_pin')||''}catch{};$('#pin').oninput=()=>{try{localStorage.setItem('yt_pin',$('#pin').value)}catch{}};
-const mode=()=>document.querySelector('input[name=m]:checked').value;
-function ui(box,html,cls=''){box.classList.remove('hide');box.className='card '+cls;box.innerHTML=html}
+const active=f=>{cancelFn=f;$('#cx').classList.toggle('hide',!f);$('#go').disabled=!!f};$('#cx').onclick=()=>cancelFn&&cancelFn();
+function ui(box,html,cls=''){box.className='card '+cls;box.innerHTML=html}
 const prog=(box,t,p,cls)=>ui(box,`<b>${t}</b><div class="bar"><i style="width:${p}%"></i></div>`,cls);
 const fail=(box,m)=>ui(box,`<b class="err">${esc(m)}</b>`);
-$('#go').onclick=async()=>{$('#go').disabled=true;cx=false;try{file=await prepare($('#stS'));mode()==='share'?await share():await p2pSend()}catch(e){active(null);fail($('#stS'),e.message)}$('#go').disabled=false};
-// ---- cloud share: real XHR progress, held at 99% until server confirms ----
-function put(j,box){return new Promise((ok,no)=>{const t0=Date.now(),x=new XMLHttpRequest();x.open('PUT',j.uploadUrl);
- xhr=x;x.upload.onprogress=e=>prog(box,`Uploading ${info(e.loaded,e.total,t0,99)}`,Math.min(99,e.loaded/e.total*100));x.onabort=()=>no(new Error('failed'));
- x.onload=()=>x.status===200?ok():no(new Error('failed'));x.onerror=()=>no(new Error('failed'));x.send(file)})}
-async function putMp(j,box){const PS=j.multipart.partSize,N=j.multipart.parts,E=j.etags||(j.etags=[]),t0=Date.now(),b0=E.length*PS; // keeps finished parts: a retry continues at the first missing part
- while(E.length<N){const n=E.length+1,s=(n-1)*PS,part=file.slice(s,Math.min(file.size,s+PS)),{url}=await api('/api/upload/part',{id:j.id,owner:j.owner,n});
-  E.push(await new Promise((ok,no)=>{const x=new XMLHttpRequest();xhr=x;x.open('PUT',url);
-   x.upload.onprogress=e=>{const d=s+e.loaded;prog(box,`Uploading ${info(d,file.size,t0,99,b0)}`,Math.min(99,d/file.size*100))};
-   x.onload=()=>{const t=x.getResponseHeader('ETag');x.status===200&&t?ok(t):no(new Error('failed'))};x.onerror=x.onabort=()=>no(new Error('failed'));x.send(part)}))}}
-async function share(){const box=$('#stS');let j=await api('/api/upload/init',{name:file.name,size:file.size,minutes:+$('#exp').value,password:$('#pw').value,pin:$('#pin').value}),n=0;
- active(()=>{cx=true;xhr&&xhr.abort()});const stop=()=>api('/api/upload/cancel',{id:j.id,owner:j.owner}).catch(()=>{}),NET='Network error. Please try again after some time.';
- for(;;){try{await(j.multipart?putMp:put)(j,box);break}catch{ // first storage failed: quietly try the other one, once
-   if(cx){await stop();throw new Error('Cancelled.')}
-   if(!navigator.onLine){const t=Date.now();prog(box,'Connection lost. We’ll continue when you’re back online…',0);
-    while(!navigator.onLine&&!cx&&Date.now()-t<3e5)await new Promise(r=>setTimeout(r,1000));
-    if(cx){await stop();throw new Error('Cancelled.')}if(!navigator.onLine){await stop();throw new Error(NET)}continue}
-   if(!cx&&(j.fails=(j.fails||0)+1)<=3){await new Promise(r=>setTimeout(r,2000));continue} // brief hiccup: retry the same upload (multipart resumes at the missing part)
-   if(n++){await stop();throw new Error(NET)}
-   try{j=await api('/api/upload/retry',{id:j.id,owner:j.owner});prog(box,'Uploading 0%',0)}catch(e){await stop();throw new Error(e.message==='Not found.'?NET:e.message)}}}
- try{const d=await api('/api/upload/complete',{id:j.id,owner:j.owner,parts:j.etags}),link=location.origin+d.link;
-  active(null);ui(box,`<b>Your private link is ready</b><div class="bar"><i style="width:100%"></i></div><input readonly value="${esc(link)}" onclick="this.select()"><button class="g" onclick="navigator.clipboard.writeText('${esc(link)}')">Copy link</button>`,'ok')}
- catch(e){await stop();throw e}}
-// ---- Person to person: browser-to-browser via Trystero (public relays find the peer; no server of ours, no file bytes through any server) ----
+$('#go').onclick=async()=>{$('#go').disabled=true;try{file=await prepare($('#stS'));await p2pSend()}catch(e){active(null);fail($('#stS'),e.message)}};
+// ---- browser to browser via Trystero (public BitTorrent trackers only introduce the two devices; file bytes never touch a server) ----
 const loadP2P=()=>window.YTP2P?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/vendor/p2p.js';s.onload=ok;s.onerror=()=>no(new Error('Couldn’t load the transfer module. Please check your connection.'));document.head.appendChild(s)});
 const P2P_BAD='We couldn’t connect. Please check the code, keep the sender’s page open, and try again. Some networks block direct connections.';
-const again=(box,m)=>ui(box,`<b class="err">${esc(m)}</b><p><button class="g" onclick="$('#go').click()">Try again</button> ${HAS_API?'<button class="g" onclick="useLink()">Use a private link instead</button>':''}</p>`);
+const again=(box,m)=>ui(box,`<b class="err">${esc(m)}</b><p><button class="g" onclick="$('#go').click()">Try again</button></p>`);
 async function p2pSend(){const box=$('#stS'),T=window.YTP2P||(await loadP2P(),window.YTP2P),code=T.newCode(),link=`${location.origin}/#p2p=${code}`;let t0=Date.now(),timer;
- const L=T.open(code);const S=T.sender(L,file,{onState:s=>{if(s==='offered'){clearTimeout(timer);prog(box,'Waiting for the receiver to accept…',0)}if(s==='sending'){t0=Date.now()}if(s==='verifying')prog(box,'Verifying on the receiver…',100)},
+ const L=T.open(code);const S=T.sender(L,file,{onState:s=>{if(s==='offered'){clearTimeout(timer);prog(box,'Waiting for the receiver to accept…',0)}if(s==='sending')t0=Date.now();if(s==='verifying')prog(box,'Verifying on the receiver…',100)},
   onProgress:(d,t)=>prog(box,`Transferring ${info(d,t,t0)}`,t?d/t*100:100),onDone:ok=>{clearTimeout(timer);active(null);L.forEach(l=>l.leave());ok?ui(box,'<b>Delivered and verified by the receiver</b>','ok'):fail(box,'The receiver reported a verification failure.')},
   onFail:m=>{clearTimeout(timer);active(null);S.stop();again(box,m)}});
- active(()=>{clearTimeout(timer);S.stop();active(null);ui(box,'Transfer cancelled.')});
+ active(()=>{clearTimeout(timer);S.stop();active(null);ui(box,'<b>Transfer cancelled.</b>')});
  timer=setTimeout(()=>{S.stop();active(null);again(box,'Nobody joined within 10 minutes. The code has expired.')},6e5);
- ui(box,`<small>Waiting for the receiver · keep this page open · code valid for 10 minutes</small><div class="code">${T.fmtCode(code)}</div><div id="qr" style="width:180px;margin:12px auto"></div><input readonly value="${esc(link)}" onclick="this.select()">`);
+ ui(box,`<p class="mut" style="margin:0">Waiting for the receiver. Keep this page open; the code works for 10 minutes.</p><div class="code">${T.fmtCode(code)}</div><div id="qr"></div><div class="row"><input readonly value="${esc(link)}" onclick="this.select()"><button class="g" id="cp">Copy link</button></div>`);
+ $('#cp').onclick=()=>navigator.clipboard.writeText(link).then(()=>{$('#cp').textContent='Copied'}).catch(()=>{});
  try{const qq=qrcode(0,'M');qq.addData(link);qq.make();$('#qr').innerHTML=qq.createSvgTag({cellSize:4,margin:2,scalable:true})}catch{}}
 // receiver
 $('#join').onclick=()=>join($('#code').value);
 $('#scan').onclick=async()=>{if(!('BarcodeDetector' in window))return alert('QR scanning isn’t supported in this browser. Please type the code instead.');
  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch{return alert('We couldn’t use the camera. Please allow camera access, or type the code instead.')}
- const v=$('#vid');v.srcObject=st;v.classList.remove('hide');await v.play();const d=new BarcodeDetector({formats:['qr_code']});
+ const v=$('#qv');v.srcObject=st;v.classList.remove('hide');await v.play();const d=new BarcodeDetector({formats:['qr_code']});
  const t=setInterval(async()=>{try{const r=await d.detect(v),m=r[0]&&String(r[0].rawValue).match(/p2p=([A-Za-z0-9-]+)/);if(m){clearInterval(t);st.getTracks().forEach(x=>x.stop());v.classList.add('hide');join(m[1])}}catch{}},400)};
-async function join(raw){const box=$('#stR'),T=window.YTP2P||(await loadP2P().catch(e=>{fail(box,e.message)}),window.YTP2P);if(!T)return;const code=T.normCode(raw);
+async function join(raw){const box=$('#stR'),T=window.YTP2P||(await loadP2P().catch(e=>{ui(box,`<b class="err">${esc(e.message)}</b>`)}),window.YTP2P);if(!T)return;const code=T.normCode(raw);
  if(!T.validCode(code))return alert('Please enter the 8-character code shown on the sender’s screen.');$('#joinBox').classList.add('hide');prog(box,'Connecting to the sender…',0);
  let t0=Date.now(),timer;const L=T.open(code);
  const retry=m=>ui(box,`<b class="err">${esc(m)}</b><p><button class="g" onclick="location.reload()">Try again</button></p>`);
- const R=T.receiver(L,{onOffer:(m,accept)=>{clearTimeout(timer);ui(box,`<b>Incoming file</b><p>${esc(m.name)} · ${fmt(m.size)}</p><div class="row"><button class="g" id="rj">Decline</button><button class="p" id="ac" style="width:auto">Accept</button></div>`);
-   $('#rj').onclick=()=>{accept(null);R.stop();ui(box,'Declined.')};
+ const R=T.receiver(L,{onOffer:(m,accept)=>{clearTimeout(timer);ui(box,`<b>Incoming file</b><p style="margin:6px 0 14px">${esc(m.name)}, ${fmt(m.size)}</p>${!window.showSaveFilePicker&&m.size>5e8?'<p><small>This browser keeps the file in memory while receiving. For very large files, use Chrome or Edge.</small></p>':''}<div class="row"><button class="g" id="rj">Decline</button><button class="p" id="ac" style="width:auto">Accept</button></div>`);
+   $('#rj').onclick=()=>{accept(null);R.stop();ui(box,'<b>Declined.</b>')};
    $('#ac').onclick=async()=>{let sink;try{sink=window.showSaveFilePicker?await T.fileSink(m.name.replace(/[\\/:*?"<>|]/g,'_')):T.memorySink(m.name)}catch{return}t0=Date.now();accept(sink);prog(box,'Receiving 0%',0)}},
   onProgress:(d,t)=>prog(box,`Receiving ${info(d,t,t0)}`,t?d/t*100:100),onDone:m=>{R.stop();ui(box,`<b>Received and verified</b><div class="bar"><i style="width:100%"></i></div>${esc(m.name)}`,'ok')},onFail:m=>{clearTimeout(timer);R.stop();retry(m)}});
  timer=setTimeout(()=>{R.stop();retry(P2P_BAD)},45e3)}
-// ---- share-link download page ----
-async function dlPage(id){['S','R'].forEach(x=>$('#'+x).classList.add('hide'));$('#D').classList.remove('hide');document.querySelector('.tabs').classList.add('hide');const b=$('#dl');
- const msg=(t,d)=>{b.innerHTML=`<h2 style="margin:0 0 8px;font-weight:600">${t}</h2><p style="color:#5f6368;margin:0 0 18px">${d}</p><a href="/" style="color:var(--bu)">Go to Your Transfer</a>`};
- const r=await fetch('/api/share/'+id).catch(()=>null);
- if(!r)return msg('Can’t connect','Please check your internet connection and try again.');
- if(r.status===410)return msg('This link has expired','Shared links only work for a limited time. Please contact the person who sent you this link and ask them to share the file again.');
- if(!r.ok)return msg('Link not found','This link doesn’t look right or is no longer available. Please check it, or contact the person who sent it to you.');
- const i=await r.json();
- b.innerHTML=`<b>${esc(i.name)}</b> · ${fmt(i.size)}${i.protected?'<input id="dpw" type="password" placeholder="Password">':''}<br><br><button class="p" id="dgo">Download</button><p id="de" class="err"></p>`;
- $('#dgo').onclick=async()=>{try{location.href=(await api(`/api/share/${id}/download`,{password:$('#dpw')?.value})).url}catch(e){$('#de').textContent=e.message}}}
-const mth=location.pathname.match(/^\/d\/([\w-]+)/),hc=(location.hash.match(/p2p=([A-Za-z0-9-]+)/)||[])[1];
-if(mth)dlPage(mth[1]);else if(hc){tab(1);$('#code').value=hc}
-// Frontend-only hosting (no backend): hide the private-link mode and keep person to person
-let HAS_API=true;fetch('/healthz').then(r=>r.text()).then(t=>{HAS_API=t.trim()==='ok'}).catch(()=>{HAS_API=false}).then(()=>{if(!HAS_API){document.querySelector('input[name=m][value=share]').closest('label').classList.add('hide');document.querySelector('input[name=m][value=p2p]').click();$('#shareOpts').classList.add('hide')}});
+const hc=(location.hash.match(/p2p=([A-Za-z0-9-]+)/)||[])[1];if(hc){tab(1);$('#code').value=hc}
 </script></html>

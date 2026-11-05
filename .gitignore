@@ -1,5 +1,11 @@
 node_modules/
 .env
+.dev.vars
+.wrangler/
 *.db
 *.db-*
 *.snap
+
+node_modules/
+.env
+.dev.vars

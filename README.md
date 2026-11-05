@@ -24,3 +24,7 @@
 - QR camera scanning needs a browser with BarcodeDetector (Chrome / Edge). A QR for 127.0.0.1 only works on this computer; to test with a phone, set HOST=0.0.0.0 and use your PC's LAN address.
 - Free tiers: Filebase 5 GB storage + 5 GB downloads/month; B2 10 GB, free downloads up to 3x stored. Set B2 Caps & Alerts to $0.
 - QR library: qrcode-generator (MIT) vendored in public/qrcode.js.
+
+## Cloudflare Worker (online, free)
+worker/ holds the backend for Cloudflare Workers + D1 (see DEPLOY.md). The older Node server (server.js, local SQLite) still works for npm start.
+Tests: npm test (29 tests incl. a check that the hand-written S3 signer matches the official AWS SDK).
