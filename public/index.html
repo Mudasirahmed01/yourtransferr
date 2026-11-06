@@ -43,6 +43,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:22px}
 .paper{background:var(--iv);color:var(--gr);font:18px/1.6 var(--serif);border-radius:14px;padding:18px 20px 18px 24px;box-shadow:inset 5px 0 0 var(--bu),0 12px 32px rgba(0,0,0,.35)}
 textarea.paper{width:100%;min-height:200px;resize:vertical;border:0;display:block}textarea.paper::placeholder{color:#8a867f}textarea.paper:focus-visible{outline:2px solid var(--bu2);outline-offset:2px}
 pre.paper{white-space:pre-wrap;word-break:break-word;margin:12px 0;max-height:320px;overflow:auto}
+.ad-slot{margin:28px 0;min-height:100px;text-align:center;overflow:hidden}.ad-slot::before{content:"Advertisement";display:block;font-size:11px;color:var(--mut);margin-bottom:6px}footer nav{display:flex;gap:16px;justify-content:center;margin-top:8px}footer a{color:var(--st)}
 </style>
 <section class="hero">
 <video class="bg" autoplay muted loop playsinline preload="none" poster="/poster.jpg" aria-hidden="true" data-webm="/loop.webm" data-mp4="/loop.mp4"></video>
@@ -58,8 +59,12 @@ pre.paper{white-space:pre-wrap;word-break:break-word;margin:12px 0;max-height:32
  <div id="txtBox" class="card hide"><textarea id="tx" class="paper" maxlength="100000" placeholder="Type or paste anything here: a link, a note, an address…"></textarea><div class="row" style="margin:10px 0 14px"><small id="cnt">0 / 100,000</small><span><button class="g" id="pst">Paste</button> <button class="g" id="tclr">Clear</button></span></div><button class="p" id="go2" disabled>Create connection code</button></div>
  <div id="stS" class="card hide"></div><button class="g hide" id="cx" style="width:100%">Cancel transfer</button></section>
 <section id="R" class="hide"><div id="joinBox" class="card"><label for="code">Code from the sender</label><input id="code" maxlength="9" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="p" id="join">Connect</button><button class="g" id="scan" style="width:100%;margin-top:10px">Scan QR code</button><video id="qv" class="hide" playsinline muted></video></div><div id="stR" class="card hide"></div></section>
+<!-- AD SLOT 1 (under the Send/Receive cards, never inside them). After AdSense approval paste the ad unit here and remove "hide". -->
+<aside class="ad-slot hide" id="adMain" aria-label="Advertisement"></aside>
 <section class="card info"><h2>How it works</h2><p>Pick a file or type some text on one device and Your Transfer shows an 8-character code and a QR code. Open the site on the other device, enter the code or scan the QR, accept, and the file moves straight from browser to browser. There is no upload and no account.</p><h2>Questions</h2><details><summary>Is my file uploaded anywhere?</summary><p>No. The file travels directly from the sender's browser to the receiver's browser. We never receive or store it.</p></details><details><summary>Do both devices need to be online?</summary><p>Yes. Both devices must be online and keep the page open until the transfer finishes, because nothing is stored in between.</p></details><details><summary>Do I need an account, and is there a size limit?</summary><p>No account is needed. One transfer can be up to 2 GB in total, and several files are packed into one ZIP automatically.</p></details><details><summary>Does it work between a phone and a computer?</summary><p>Yes. It works in current browsers on phones and computers. For very large files, a computer with Chrome or Edge is the safest choice.</p></details></section>
-<footer>Files go straight between the two browsers. We never receive or store them.</footer>
+<!-- ADS: after AdSense approval, paste the ad unit inside this box and remove "hide". Never place ads on the Send/Receive cards. No pop-ups or push ads. -->
+<aside class="ad-slot hide" id="adHome" aria-label="Advertisement"></aside>
+<footer>Files go straight between the two browsers. We never receive or store them.<nav><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav></footer>
 </main></section>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':(n/1e3).toFixed(0)+' KB';

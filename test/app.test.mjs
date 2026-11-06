@@ -23,3 +23,12 @@ test('SEO basics: meta, canonical, social tags, structured data, robots, sitemap
   for (const f of ['robots.txt', 'sitemap.xml', 'site.webmanifest', 'favicon.ico', 'favicon-32x32.png', 'favicon-48x48.png', 'favicon.svg', 'apple-touch-icon.png', 'og-image.png']) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f); });
 test('text mode: toggle, note box, and the receiver shows text safely (textContent, size cap)', () => {
   const h = rd('public/index.html'); for (const s of ['id="mT"', 'id="tx"', 'maxlength="100000"', '.textContent=txtOut', 'm.txt&&m.size>5e5']) assert.ok(h.includes(s), s); });
+test('info pages exist and are linked; no pop-up or push ad code anywhere', () => {
+  for (const f of ['about', 'privacy', 'terms', 'contact']) assert.ok(fs.existsSync(path.join(ROOT, 'public', f + '.html')), f);
+  const h = rd('public/index.html'); for (const l of ['/about', '/privacy', '/terms', '/contact']) assert.ok(h.includes('href="' + l + '"'), l);
+  const all = ['index', 'about', 'privacy', 'terms', 'contact'].map(f => rd('public/' + f + '.html')).join('');
+  assert.ok(!/pop-?under|monetag|propeller|push notification/i.test(all)); });
+test('two ad slots exist, outside the transfer cards, hidden until ad code is added', () => {
+  const h = rd('public/index.html'); assert.ok(h.includes('id="adMain"') && h.includes('id="adHome"'));
+  const i = h.indexOf('id="adMain"'), r = h.indexOf('id="stR"'), s = h.indexOf('id="stS"'); assert.ok(i > r && i > s, 'ad slot must come after the transfer cards');
+  assert.ok(/id="adMain"/.test(h) && /class="ad-slot hide" id="adMain"/.test(h) && /class="ad-slot hide" id="adHome"/.test(h)); });
