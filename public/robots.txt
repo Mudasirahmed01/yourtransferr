@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yourus-transferrs.vercel.app/sitemap.xml
+Sitemap: https://yourtransfer.online/sitemap.xml

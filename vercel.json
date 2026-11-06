@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "yourus-transferrs.vercel.app" }],
+      "destination": "https://yourtransfer.online/$1",
+      "permanent": true
+    }
+  ]
+}
