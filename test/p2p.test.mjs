@@ -42,3 +42,11 @@ test('a different code never pairs', async () => { const join = net(), a = await
   receiver(links(join, newCode()), { onOffer() { offered = true; }, onProgress() {}, onDone() {}, onFail() {} }); await new Promise(r => setTimeout(r, 200)); assert.equal(offered, false); a.sx.stop(); a.rx.stop(); });
 test('if the sender disappears mid-transfer the receiver reports it', async () => {
   const t = await run({ size: 30e6 }); await wait(() => t.R.prog > 0); t.sx.stop(); await wait(() => t.R.fail); assert.match(t.R.fail, /disconnected|Cancelled/i); });
+test('a text note is flagged to the receiver and arrives intact; plain files are not flagged', async () => {
+  const join = net(), code = newCode(), text = 'Hello, نمستے 👋\nline 2', file = new Blob([text]); file.name = 'Text'; file.txt = 1;
+  const S = hooks(), parts = []; let offer = null, done = null;
+  sender(links(join, code), file, S.h);
+  receiver(links(join, code), { onOffer: (m, acc) => { offer = m; acc({ write: d => { parts.push(Buffer.from(d)); }, close() {}, abort() {} }); }, onProgress() {}, onDone: m => { done = m; }, onFail() {} });
+  await wait(() => S.s.done !== null || S.s.fail);
+  assert.equal(S.s.done, true); assert.equal(offer.txt, true); assert.equal(done.txt, true); assert.equal(Buffer.concat(parts).toString('utf8'), text);
+  const f = await run({ size: 10 }); await wait(() => f.S.s.done !== null || f.S.s.fail); assert.equal(f.offer().txt, false); });

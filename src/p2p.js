@@ -23,7 +23,7 @@ export function sender(links, file, h) { // h: onState, onProgress(done,total), 
   for (const l of links) {
     l.onCtl(async (m, pid) => {
       if (over) return;
-      if (m.t === 'hello') { if (chosen) return l.ctl({ t: 'busy' }, pid); chosen = { l, pid }; links.filter(x => x !== l).forEach(x => x.leave()); h.onState('offered'); return l.ctl({ t: 'm', name: file.name, size: file.size }, pid); }
+      if (m.t === 'hello') { if (chosen) return l.ctl({ t: 'busy' }, pid); chosen = { l, pid }; links.filter(x => x !== l).forEach(x => x.leave()); h.onState('offered'); return l.ctl({ t: 'm', name: file.name, size: file.size, txt: file.txt ? 1 : 0 }, pid); }
       if (!chosen || chosen.l !== l || chosen.pid !== pid) return;
       if (m.t === 'rej') return fail('The receiver declined.');
       if (m.t === 'done') { over = true; return h.onDone(!!m.ok); }
@@ -60,7 +60,7 @@ export function receiver(links, h) { // h: onOffer(meta, accept(sink|null)), onP
     l.onCtl(async (m, pid) => {
       if (over) return;
       if (m.t === 'busy' && !chosen) return fail('This sender is already connected to another device.');
-      if (m.t === 'm' && !chosen) { chosen = { l, pid }; links.filter(x => x !== l).forEach(x => x.leave()); meta = { name: String(m.name), size: +m.size };
+      if (m.t === 'm' && !chosen) { chosen = { l, pid }; links.filter(x => x !== l).forEach(x => x.leave()); meta = { name: String(m.name), size: +m.size, txt: !!m.txt };
         return h.onOffer(meta, s => { if (!s) { say({ t: 'rej' }); over = true; return; } sink = s; say({ t: 'acc' }); }); }
       if (!chosen || chosen.l !== l || chosen.pid !== pid) return;
       if (m.t === 'end') vq = vq.then(async () => { if (over) return;

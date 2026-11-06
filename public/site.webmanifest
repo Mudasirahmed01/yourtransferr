@@ -1,7 +1,7 @@
 {
   "name": "Your Transfer",
   "short_name": "Your Transfer",
-  "description": "Send any file straight from one device to another with a short code or QR. No upload, no account. Both devices just need to be online.",
+  "description": "Send any file or text straight from one device to another with a short code or QR. No upload, no account. Both devices just need to be online.",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#120F11",

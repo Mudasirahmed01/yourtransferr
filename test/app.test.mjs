@@ -21,3 +21,5 @@ test('P2P uses Trystero public torrent trackers + Nostr relays, no signalling se
 test('SEO basics: meta, canonical, social tags, structured data, robots, sitemap, manifest, icons', () => {
   const h = rd('public/index.html'); for (const s of ['<meta name="description"', 'rel="canonical"', 'og:title', 'og:image', 'twitter:card', 'application/ld+json', 'rel="icon"', 'rel="manifest"', '<h1>']) assert.ok(h.includes(s), s);
   for (const f of ['robots.txt', 'sitemap.xml', 'site.webmanifest', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'og-image.png']) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f); });
+test('text mode: toggle, note box, and the receiver shows text safely (textContent, size cap)', () => {
+  const h = rd('public/index.html'); for (const s of ['id="mT"', 'id="tx"', 'maxlength="100000"', '.textContent=txtOut', 'm.txt&&m.size>5e5']) assert.ok(h.includes(s), s); });
