@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   try {
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: CONTACT_FROM, to: [CONTACT_TO], reply_to: email, subject: 'Contact form: ' + name, text: `Name: ${name}\nEmail: ${email}\n\n${message}` }) });
-    if (!r.ok) return fail(res, 502, 'We could not send your message. Please try again later.');
+    if (!r.ok) { console.error('Resend rejected the email:', r.status, typeof r.text === 'function' ? await r.text().catch(() => '') : ''); return fail(res, 502, 'We could not send your message. Please try again later.'); }
     return res.status(200).json({ ok: true });
-  } catch { return fail(res, 502, 'We could not send your message. Please try again later.'); }
+  } catch (e) { console.error('Could not reach Resend:', e && e.message); return fail(res, 502, 'We could not send your message. Please try again later.'); }
 }
