@@ -1,16 +1,15 @@
 {
+  "framework": null,
+  "buildCommand": null,
+  "installCommand": "npm install --omit=dev",
+  "outputDirectory": "public",
+  "cleanUrls": true,
   "redirects": [
     {
       "source": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "yourus-transferrs.vercel.app"
-        }
-      ],
+      "has": [{ "type": "host", "value": "yourus-transferrs.vercel.app" }],
       "destination": "https://yourtransfer.online/$1",
       "permanent": true
     }
-  ],
-  "cleanUrls": true
+  ]
 }
