@@ -15,6 +15,11 @@
       ],
       "destination": "https://yourtransfer.online/$1",
       "permanent": true
+    },
+    {
+      "source": "/code-generator",
+      "destination": "/qr-code-generator",
+      "permanent": true
     }
   ],
   "headers": [
