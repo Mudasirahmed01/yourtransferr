@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120F11"><title>Free Code Generator: QR Code, Password, Random Code &amp; Barcode · Your Transfer</title>
-<meta name="description" content="Make QR codes, strong passwords, random codes and barcodes for free. Everything is created in your browser and nothing you type is sent to us."><link rel="canonical" href="https://yourtransfer.online/code-generator"><meta name="robots" content="index,follow">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120F11"><title>Free QR Code &amp; Barcode Generator · Your Transfer</title>
+<meta name="description" content="Make QR codes and barcodes for free. Everything is created in your browser and nothing you type is sent to us."><link rel="canonical" href="https://yourtransfer.online/code-generator"><meta name="robots" content="index,follow">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/page.css">
 <style>
 [hidden]{display:none!important}.wrap{max-width:920px}
@@ -13,12 +13,12 @@ textarea{min-height:96px;resize:vertical}select option{background:#1b1719;color:
 .btn{font:inherit;font-weight:600;padding:12px 18px;border-radius:14px;border:1px solid rgba(250,249,246,.2);background:var(--bu);color:var(--iv);cursor:pointer}.btn:hover{background:var(--bu2)}.btn.sec{background:transparent;color:var(--st)}.btn.sec:hover{background:rgba(234,231,226,.1)}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .prev{background:rgba(18,15,17,.5);border:1px dashed var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:center;min-height:260px;flex-direction:column}.prev canvas,.prev svg{max-width:100%;height:auto;border-radius:10px;background:#fff}.prev canvas{width:300px}.ph{color:var(--mut);text-align:center;margin:0}
 .msg{min-height:1.5em;margin:10px 0 0;font-size:14px}.msg.err{color:#F3A9BE}.msg.ok{color:#7FD1AF}.small{font-size:13px;color:var(--mut);margin:10px 0 0;word-break:break-word}.warn{font-size:13px;color:#E0B15F;margin:8px 0 0}
-.out{font:600 17px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.5px}.meter{height:8px;border-radius:99px;background:rgba(234,231,226,.14);overflow:hidden;margin-top:12px}.meter div{height:100%;width:0;border-radius:99px;transition:width .2s}
+
 details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:600;color:var(--iv)}details p{margin:8px 0 0}
 </style>
 <div class="wrap"><div class="top"><a class="logo" href="/">Your Transfer</a><a class="back" href="/">Back to the app</a></div>
-<h1>Code generator</h1><p class="upd">QR codes, passwords, random codes and barcodes. Free, no sign-up. Everything is made in your browser, and what you type is never sent to us.</p>
-<div class="tabs" id="tabs" role="tablist" aria-label="Choose a tool"><button role="tab" id="t-qr" aria-controls="p-qr" aria-selected="true">QR code</button><button role="tab" id="t-password" aria-controls="p-password" aria-selected="false">Password</button><button role="tab" id="t-code" aria-controls="p-code" aria-selected="false">Random code</button><button role="tab" id="t-barcode" aria-controls="p-barcode" aria-selected="false">Barcode</button></div>
+<h1>QR code generator</h1><p class="upd">Make QR codes and barcodes. Free, no sign-up. Everything is made in your browser, and what you type is never sent to us.</p>
+<div class="tabs" id="tabs" role="tablist" aria-label="Choose a code type"><button role="tab" id="t-qr" aria-controls="p-qr" aria-selected="true">QR code</button><button role="tab" id="t-barcode" aria-controls="p-barcode" aria-selected="false">Barcode</button></div>
 <noscript><p class="card">This tool needs JavaScript. Please turn it on and reload the page.</p></noscript>
 <main class="card">
 
@@ -37,22 +37,6 @@ details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{bo
 <div class="btns" id="q-dl" hidden><button type="button" class="btn" id="q-png">Download PNG</button><button type="button" class="btn sec" id="q-svg">Download SVG</button></div></div></div>
 <p class="small">Tip: always test a new QR code with your phone before printing it. Dark code on a light background scans best.</p></section>
 
-<section id="p-password" role="tabpanel" aria-labelledby="t-password" hidden><h2>Password generator</h2>
-<form id="pw-form" novalidate onsubmit="return false"><label for="pw-out">Your password</label><input id="pw-out" class="out" readonly autocomplete="off" spellcheck="false">
-<div class="meter" aria-hidden="true"><div id="pw-bar"></div></div><p class="small" id="pw-lab"></p>
-<div class="btns"><button type="button" class="btn" id="pw-new">Generate new</button><button type="button" class="btn sec" id="pw-copy">Copy</button></div><p class="msg" id="pw-msg" role="status" aria-live="polite"></p>
-<label for="pw-len">Length</label><div class="row"><input id="pw-range" type="range" min="4" max="64" value="16" aria-label="Length slider"><input id="pw-len" type="number" min="4" max="64" value="16"></div>
-<label class="chk"><input type="checkbox" id="pw-lo" checked> Lowercase letters (a-z)</label><label class="chk"><input type="checkbox" id="pw-up" checked> Capital letters (A-Z)</label><label class="chk"><input type="checkbox" id="pw-di" checked> Numbers (0-9)</label><label class="chk"><input type="checkbox" id="pw-sy" checked> Symbols (!@#$%)</label><label class="chk"><input type="checkbox" id="pw-nl"> Avoid look-alike characters (I, l, 1, O, 0)</label></form>
-<p class="small">Passwords are made with your browser’s secure random generator. They are never sent to us and not stored anywhere. Use a different password for every account, and keep them in a password manager.</p></section>
-
-<section id="p-code" role="tabpanel" aria-labelledby="t-code" hidden><h2>Random code generator</h2>
-<form id="cd-form" novalidate onsubmit="return false"><div class="row"><div><label for="cd-kind">Characters</label><select id="cd-kind"><option value="alnum">Letters and numbers</option><option value="digits">Numbers only (PIN)</option><option value="letters">Capital letters only</option><option value="hex">Hexadecimal (0-9, A-F)</option></select></div><div><label for="cd-len">Code length</label><input id="cd-len" type="number" min="1" max="64" value="8"></div></div>
-<div class="row"><div><label for="cd-cnt">How many codes</label><input id="cd-cnt" type="number" min="1" max="50" value="5"></div><div><label for="cd-grp">Group size (0 = none)</label><input id="cd-grp" type="number" min="0" max="16" value="4"></div></div>
-<label class="chk"><input type="checkbox" id="cd-nl" checked> Avoid look-alike characters (I, 1, O, 0)</label>
-<label for="cd-out">Your codes</label><textarea id="cd-out" class="out" readonly rows="5" spellcheck="false"></textarea><p class="small" id="cd-info"></p>
-<div class="btns"><button type="button" class="btn" id="cd-new">Generate new</button><button type="button" class="btn sec" id="cd-copy">Copy all</button></div><p class="msg" id="cd-msg" role="status" aria-live="polite"></p></form>
-<p class="small">Good for coupon codes, invite codes, test data, one-time PINs and reference numbers. Codes are random, but they are not checked for duplicates against any list of yours.</p></section>
-
 <section id="p-barcode" role="tabpanel" aria-labelledby="t-barcode" hidden><h2>Barcode generator</h2>
 <div class="grid"><form id="bc-form" novalidate onsubmit="return false"><label for="b-fmt">Barcode type</label><select id="b-fmt"><option value="code128">Code 128 (general use)</option><option value="code39">Code 39</option><option value="ean13">EAN-13</option><option value="upca">UPC-A</option></select>
 <label for="b-val">Value</label><input id="b-val" maxlength="80" autocomplete="off" spellcheck="false" placeholder="e.g. YT-2026-0001"><p class="small" id="b-hint"></p>
@@ -67,7 +51,6 @@ details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{bo
 <main class="card" style="margin-top:20px"><h2>Questions</h2>
 <details><summary>Is it private?</summary><p>Yes. Everything is created inside your browser. The text, Wi-Fi password or number you type is not uploaded, saved or shared. You can even turn off the internet after the page loads and the tools keep working.</p></details>
 <details><summary>Do the QR codes expire?</summary><p>No. The codes are plain QR codes that hold your text directly. They do not go through our servers and cannot be switched off, so they will work as long as the content they point to still exists. For the same reason we cannot count scans or change a code later.</p></details>
-<details><summary>Are the passwords really random?</summary><p>They use the secure random generator built into your browser (the same kind used for encryption), and every character has an equal chance. Longer passwords are stronger, and 16 or more characters is a good choice.</p></details>
 <details><summary>Can I use the codes I make?</summary><p>Yes, personally or for your business. Please follow our <a href="/terms">Terms of Use</a> and do not use the tools for anything illegal or misleading, such as QR codes that lead to scams.</p></details>
 <details><summary>Looking for file transfer?</summary><p>Send files and text directly between two devices with <a href="/">Your Transfer</a>. See <a href="/how-it-works">How it works</a>.</p></details></main>
 <script src="/code-generator.js" defer></script>

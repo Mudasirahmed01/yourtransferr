@@ -1,4 +1,4 @@
-// Your Transfer: Code generator (QR code, password, random code, barcode).
+// Your Transfer: Code generator (QR code and barcode).
 // Everything runs in the browser. Nothing typed here is sent to any server.
 (() => {
 'use strict';
@@ -116,42 +116,19 @@ function upca(text) {
 }
 const BARCODES = { code128, code39, ean13, upca };
 
-/* ---------- Secure random helpers ---------- */
-const randInt = n => { const lim = Math.floor(0x100000000 / n) * n, a = new Uint32Array(1); do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; };
-const pick = s => s[randInt(s.length)];
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const SETS = { lower: 'abcdefghijklmnopqrstuvwxyz', upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', digits: '0123456789', symbols: '!@#$%^&*()-_=+[]{};:,.?/~' };
-const LOOK = /[Il1O0o|]/g;
-function makePassword(len, opts) {
-  const sets = Object.keys(SETS).filter(k => opts[k]).map(k => opts.noLook ? SETS[k].replace(LOOK, '') : SETS[k]);
-  if (!sets.length) throw new Error('Choose at least one type of character.');
-  if (len < sets.length) throw new Error('Length is too short for the selected types.');
-  const pool = sets.join(''), out = sets.map(pick); while (out.length < len) out.push(pick(pool));
-  return { value: shuffle(out).join(''), bits: len * Math.log2(pool.length) };
-}
-const strength = bits => bits < 40 ? ['Weak', 20, '#E0726F'] : bits < 60 ? ['Fair', 45, '#E0B15F'] : bits < 80 ? ['Good', 70, '#A9C76B'] : bits < 100 ? ['Strong', 88, '#7FD1AF'] : ['Excellent', 100, '#7FD1AF'];
-function makeCodes(len, kind, count, group, noLook) {
-  let cs = kind === 'digits' ? SETS.digits : kind === 'letters' ? SETS.upper : kind === 'hex' ? '0123456789ABCDEF' : SETS.upper + SETS.digits;
-  if (noLook && kind !== 'hex') cs = cs.replace(LOOK, '');
-  const list = [];
-  for (let i = 0; i < count; i++) { let s = ''; for (let k = 0; k < len; k++) s += pick(cs); list.push(group > 0 ? s.replace(new RegExp('(.{' + group + '})(?=.)', 'g'), '$1-') : s); }
-  return { list, bits: len * Math.log2(cs.length) };
-}
-
-const api = { qrEncode, BARCODES, makePassword, makeCodes, strength, C128, C39, ean13, eanCheck };
+const api = { qrEncode, BARCODES, C128, C39, ean13, eanCheck };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof document === 'undefined') return;
 
 /* ---------- Page wiring ---------- */
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); };
-const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} x.remove(); return ok; } };
 const flash = (el, msg, bad) => { el.textContent = msg; el.className = 'msg ' + (bad ? 'err' : 'ok'); clearTimeout(el._t); if (!bad) el._t = setTimeout(() => { el.textContent = ''; }, 2500); };
 const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 
 // Tabs
-const TABS = ['qr', 'password', 'code', 'barcode'];
+const TABS = ['qr', 'barcode'];
 const showTab = name => { if (!TABS.includes(name)) name = 'qr'; TABS.forEach(t => { const on = t === name; $('t-' + t).setAttribute('aria-selected', on); $('t-' + t).tabIndex = on ? 0 : -1; $('p-' + t).hidden = !on; }); };
 TABS.forEach(t => { $('t-' + t).addEventListener('click', () => { history.replaceState(null, '', '#' + t); showTab(t); }); });
 $('tabs').addEventListener('keydown', e => { const i = TABS.findIndex(t => $('t-' + t).getAttribute('aria-selected') === 'true'); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]; history.replaceState(null, '', '#' + n); showTab(n); $('t-' + n).focus(); } });
@@ -185,28 +162,6 @@ $('qr-form').addEventListener('input', qrRender); $('qr-form').addEventListener(
 $('q-png').addEventListener('click', () => { if (!qr) return; const c = document.createElement('canvas'); qrDraw(c, +$('q-size').value, $('q-fg').value, $('q-bg').value); c.toBlob(b => dl(b, 'qr-code.png'), 'image/png'); });
 $('q-svg').addEventListener('click', () => { if (qr) dl(new Blob([qrSvg($('q-fg').value, $('q-bg').value)], { type: 'image/svg+xml' }), 'qr-code.svg'); });
 qrRender();
-
-// Password
-const pwOpts = () => ({ lower: $('pw-lo').checked, upper: $('pw-up').checked, digits: $('pw-di').checked, symbols: $('pw-sy').checked, noLook: $('pw-nl').checked });
-const pwGen = () => {
-  const len = Math.max(4, Math.min(64, +$('pw-len').value || 16)); $('pw-len').value = len; $('pw-range').value = len;
-  try { const r = makePassword(len, pwOpts()), s = strength(r.bits); $('pw-out').value = r.value; $('pw-bar').style.width = s[1] + '%'; $('pw-bar').style.background = s[2]; $('pw-lab').textContent = s[0] + ' · about ' + Math.round(r.bits) + ' bits'; $('pw-msg').textContent = ''; }
-  catch (e) { $('pw-out').value = ''; $('pw-bar').style.width = '0'; $('pw-lab').textContent = ''; flash($('pw-msg'), e.message, true); }
-};
-$('pw-range').addEventListener('input', () => { $('pw-len').value = $('pw-range').value; pwGen(); });
-$('pw-form').addEventListener('input', e => { if (e.target.id !== 'pw-range') pwGen(); });
-$('pw-new').addEventListener('click', pwGen);
-$('pw-copy').addEventListener('click', async () => { if ($('pw-out').value) flash($('pw-msg'), (await copy($('pw-out').value)) ? 'Copied.' : 'Could not copy. Select the text and copy it.', false); });
-pwGen();
-
-// Random code
-const cdGen = () => {
-  const len = Math.max(1, Math.min(64, +$('cd-len').value || 8)), cnt = Math.max(1, Math.min(50, +$('cd-cnt').value || 1)), grp = Math.max(0, Math.min(16, +$('cd-grp').value || 0));
-  const r = makeCodes(len, $('cd-kind').value, cnt, grp, $('cd-nl').checked); $('cd-out').value = r.list.join('\n'); $('cd-out').rows = Math.min(10, Math.max(2, r.list.length)); $('cd-info').textContent = 'About ' + Math.round(r.bits) + ' bits of randomness per code.';
-};
-$('cd-form').addEventListener('input', cdGen); $('cd-new').addEventListener('click', cdGen);
-$('cd-copy').addEventListener('click', async () => { if ($('cd-out').value) flash($('cd-msg'), (await copy($('cd-out').value)) ? 'Copied.' : 'Could not copy. Select the text and copy it.', false); });
-cdGen();
 
 // Barcode
 let bc = null;
