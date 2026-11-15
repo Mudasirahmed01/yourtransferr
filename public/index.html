@@ -67,10 +67,11 @@ pre.paper{white-space:pre-wrap;word-break:break-word;margin:12px 0;max-height:32
 .dev{margin-top:14px;color:var(--mut)}.dev span{color:#E6728F}.social{display:flex;gap:14px;justify-content:center;margin-top:10px}.social a{color:var(--st);display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%}.social a:hover{background:rgba(234,231,226,.12)}.social svg{width:20px;height:20px}
 .cb{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:560px;margin:0 auto;padding:18px 20px;border-radius:18px;background:rgba(32,33,36,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45)}.cb b{font:500 19px var(--serif);display:block;margin-bottom:6px}.cb p{margin:0 0 14px;color:var(--st);font-size:15px}.cb .row{justify-content:flex-start;gap:10px}.cb button{flex:1}
 .tools .tg{display:grid;gap:10px;grid-template-columns:1fr}.tool{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(18,15,17,.5);color:var(--iv);text-decoration:none;transition:background .15s,border-color .15s}.tool:hover{background:rgba(134,48,77,.28);border-color:rgba(234,231,226,.3)}.tool:focus-visible{outline:2px solid var(--st);outline-offset:2px}.tool i{flex:none;width:38px;height:38px;border-radius:12px;background:var(--bu);display:inline-flex;align-items:center;justify-content:center;color:var(--iv)}.tool svg{width:20px;height:20px}.tool b{display:block;font-weight:600;margin-bottom:2px}.tool span span{display:block;color:var(--mut);font-size:14px;line-height:1.45}
-.info ul{color:var(--mut);padding-left:20px;margin:0 0 14px}.info li{margin:6px 0}.info strong{color:var(--iv)}.info p a,.info li a{color:#E6A3B8}</style>
+.info ul{color:var(--mut);padding-left:20px;margin:0 0 14px}.info li{margin:6px 0}.info strong{color:var(--iv)}.info p a,.info li a{color:#E6A3B8}.iab{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:rgba(100,31,53,.6);border:1px solid rgba(250,249,246,.2)}.iab b{font:500 17px var(--serif);display:block;margin-bottom:4px}.iab p{margin:0 0 12px;color:var(--st);font-size:14.5px}.iab .row{justify-content:flex-start;gap:8px;flex-wrap:wrap}</style>
 <section class="hero">
 <video class="bg" autoplay muted loop playsinline preload="none" poster="/poster.jpg" aria-hidden="true" data-webm="/loop.webm" data-mp4="/loop.mp4"></video>
 <main class="content">
+<div id="iab" class="iab hide" role="status"><b>Open in <span id="iabB">your browser</span> for the best results</b><p id="iabT"></p><div class="row"><button class="g" id="iabX">Continue anyway</button><button class="g" id="iabC">Copy link</button><button class="p" id="iabO" style="width:auto">Open in Chrome</button></div></div>
 <header><span class="logo">Your Transfer</span><span class="pill" id="net"><i></i><span>Both devices must be online</span></span></header>
 <h1>Send files or text straight to another device.</h1>
 <p class="sub">Free peer-to-peer file transfer with no upload and no account. Your files and text travel directly from one browser to the other, so both devices need to stay online with this page open.</p>
@@ -172,7 +173,7 @@ async function join(raw){const box=$('#stR'),T=window.YTP2P||(await loadP2P().ca
    $('#ac').onclick=async()=>{let sink;try{const nm=m.name.replace(/[\\/:*?"<>|]/g,'_');sink=m.txt?textSink():disk?await T.fileSink(nm):T.memorySink(nm)}catch{return}t0=Date.now();accept(sink);prog(box,'Receiving 0%',0)}},
   onProgress:(d,t)=>prog(box,`Receiving ${info(d,t,t0)}`,t?d/t*100:100),onDone:m=>{R.stop();if(m.txt){ui(box,'<b>Text received and verified</b><pre class="paper" id="rt"></pre><button class="p" id="rc">Copy text</button>','ok');$('#rt').textContent=txtOut;$('#rc').onclick=()=>navigator.clipboard.writeText(txtOut).then(()=>{$('#rc').textContent='Copied'}).catch(()=>{})}else ui(box,`<b>Received and verified</b><div class="bar"><i style="width:100%"></i></div>${esc(m.name)}`,'ok')},onFail:m=>{clearTimeout(timer);R.stop();retry(m)}});
  timer=setTimeout(()=>{R.stop();retry(P2P_BAD)},45e3)}
-const hc=(location.hash.match(/p2p=([A-Za-z0-9-]+)/)||[])[1];if(hc){tab(1);$('#code').value=hc}
+const hc=((location.hash+location.search).match(/p2p=([A-Za-z0-9-]+)/)||[])[1];if(hc){tab(1);$('#code').value=hc}
 
 // ---- analytics: loaded only after the visitor clicks Allow; the choice is kept in localStorage ----
 const GA='G-QEB5CL8X83',CK='yt-consent';let gaOn=false;
@@ -183,4 +184,18 @@ const cb=$('#cb'),showCB=()=>cb.classList.remove('hide'),hideCB=()=>cb.classList
 $('#cbY').onclick=()=>{setC('allow');hideCB();window['ga-disable-'+GA]=false;loadGA()};$('#cbN').onclick=()=>{setC('decline');hideCB();stopGA()};
 $('#ckset').onclick=e=>{e.preventDefault();showCB()};
 if(getC()==='allow')loadGA();if(!getC()||location.hash==='#cookies')showCB();
+
+// ---- in-app browsers (Facebook, Instagram, Messenger, TikTok...): suggest Chrome (Android) or Safari (iPhone) ----
+//IAB-START
+const iabInfo=ua=>{const ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua);return{ios,and,app:(ios||and)&&(/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|LinkedInApp|Snapchat|TikTok|BytedanceWebview|musical_ly|Line\/|Pinterest/i.test(ua)||(and&&/; wv\)/.test(ua))||(ios&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)))}};
+//IAB-END
+(()=>{const i=iabInfo(navigator.userAgent||'');if(!i.app)return;try{if(sessionStorage.getItem('yt-iab'))return}catch{}
+ const el=$('#iab'),u=new URL(location.href),q=u.search+(u.hash.length>1?(u.search?'&':'?')+u.hash.slice(1):''),link=u.origin+u.pathname+q;
+ $('#iabB').textContent=i.ios?'Safari':'Chrome';
+ $('#iabT').textContent=i.ios?'You opened this inside another app, so sending files or scanning a QR code may not work. Tap the ⋯ or share icon, then choose Open in Safari. Or copy the link and paste it into Safari.':'You opened this inside another app, so sending files or scanning a QR code may not work. Tap Open in Chrome, or copy the link and paste it into your browser.';
+ if(i.ios)$('#iabO').classList.add('hide');
+ $('#iabO').onclick=()=>{location.href='intent://'+u.host+u.pathname+q+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(link)+';end'};
+ $('#iabC').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#iabC').textContent='Copied'}catch{prompt('Copy this link',link)}};
+ $('#iabX').onclick=()=>{el.classList.add('hide');try{sessionStorage.setItem('yt-iab','1')}catch{}};
+ el.classList.remove('hide')})();
 </script></html>
