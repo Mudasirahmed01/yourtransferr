@@ -31,7 +31,7 @@ export function sender(links, file, h) { // h: onState, onProgress(done,total), 
     });
     l.onLeave(pid => { if (chosen && chosen.l === l && chosen.pid === pid && !over) fail('The other device disconnected before the transfer finished.'); });
   }
-  return { stop };
+  return { stop, peer: () => chosen }; // peer(): the connected { l, pid } once a device has joined (used to offer saving the device)
 }
 async function sendBlocks({ l, pid }, file, h, isOver) {
   let off = 0, i = 0;
@@ -69,7 +69,7 @@ export function receiver(links, h) { // h: onOffer(meta, accept(sink|null)), onP
     });
     l.onLeave(pid => { if (chosen && chosen.l === l && chosen.pid === pid && !over) fail('The other device disconnected before the transfer finished.'); });
   }
-  return { stop };
+  return { stop, peer: () => chosen };
 }
 // Where received bytes go: straight to disk where the browser allows it (Chromium), otherwise memory.
 export const memorySink = name => { const parts = []; return { write: d => { parts.push(d); }, close: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts)); a.download = name; a.click(); }, abort: () => { parts.length = 0; } }; };
