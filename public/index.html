@@ -279,6 +279,14 @@ try{if(+localStorage.getItem('yt-dev-n')>0&&dvOK())startDevices().catch(()=>{})}
 const pc=((location.hash+location.search).match(/pair=([A-Za-z0-9-]+)/)||[])[1];
 if(pc){history.replaceState(null,'',location.pathname);tab(2);openDevices().then(()=>{if(DV){$('#dvAddBox').classList.remove('hide');dvEnterUi(pc)}})}
 
+// ---- Android "Share -> Your Transfer": sw.js parks the shared items in a temporary cache; pick them up here and clear it ----
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch{}
+(async()=>{if(!/[?&]share=1(&|$)/.test(location.search)||!window.caches)return;
+ try{const c=await caches.open('yt-share'),mr=await c.match('/__share/meta');history.replaceState(null,'',location.pathname+location.hash);if(!mr)return;const meta=await mr.json(),items=[];
+  for(let i=0;i<meta.files;i++){const r=await c.match('/__share/f'+i);if(!r)continue;const b=await r.blob(),nm=decodeURIComponent(r.headers.get('x-name')||'file');items.push({f:new File([b],nm,{type:b.type,lastModified:+r.headers.get('x-mod')||Date.now()}),p:clean(nm)||nm})}
+  await caches.delete('yt-share');tab(0);
+  if(items.length){setMode('file');add(items)}else if(meta.text){setMode('text');tx.value=meta.text.slice(0,1e5);tx.oninput()}}catch{}})();
+
 // ---- analytics: loaded only after the visitor clicks Allow; the choice is kept in localStorage ----
 const GA='G-QEB5CL8X83',CK='yt-consent';let gaOn=false;
 const getC=()=>{try{return localStorage.getItem(CK)}catch{return null}},setC=v=>{try{localStorage.setItem(CK,v)}catch{}};

@@ -95,7 +95,7 @@ export function createDevices({ store, open, name = 'This device', max = 10, now
     }
     if (m.x === 'proof') {
       if (s.ok || !(await verifyPeer(d.rec.pub, m.s, 'yt-auth|' + s.n + '|' + d.rec.id + '|' + me.id))) return;
-      if (d.gone || s.ok) return;
+      if (d.gone || s.ok || d.peers.get(pkey(L, pid)) !== s) return; // it may have left while we were verifying
       s.ok = true; clearTimeout(s.t); d.routes.push({ L, pid });
       if (s.name && !d.rec.custom) d.rec.name = s.name;
       d.rec.last = now(); await save(d.rec); emit();
@@ -170,50 +170,71 @@ export function createDevices({ store, open, name = 'This device', max = 10, now
     return { stop: S.stop };
   }
 
-  // ---- pairing: runs over an already open, encrypted link (right after a transfer, or in a code-only "add device" room) ----
-  function pair(l, pid, { confirm, wait = 6000, hold = 120000 }) {
-    return new Promise(res => {
-      let theirs = null, mine = false, myR = null, theirR = null, fin = false, t1, t2, rep;
-      const done = v => { if (fin) return; fin = true; clearTimeout(t1); clearTimeout(t2); clearInterval(rep); res(v); };
-      const intro = () => say(l, { x: 'pq', id: me.id, name: myName(), pub: me.pub }, pid);
-      const finalize = async () => {
-        if (fin || !mine || !theirR || !theirs) return;
-        const [a, b] = me.id < theirs.id ? [myR, theirR] : [theirR, myR];
-        const secret = await sha('yt-secret|' + a + '|' + b), old = devs.get(theirs.id);
-        if (old) drop(old);
-        const rec = { id: theirs.id, name: theirs.name, pub: theirs.pub, secret, created: now(), last: now(), custom: false };
-        await save(rec); attach(rec); await saveIds(); join(devs.get(rec.id), dayOf(now())); emit();
-        done('saved');
-      };
-      l.onCtl(async (m, p) => {
-        if (fin || p !== pid || !m || typeof m !== 'object') return;
-        if (m.x === 'pq' && !theirs) {
-          const pub = await checkPub(m.pub);
-          if (!pub || typeof m.id !== 'string' || !ID.test(m.id) || m.id === me.id) return;
-          theirs = { id: m.id, name: clean(m.name, 'Device'), pub };
-          if (devs.has(theirs.id)) { say(l, { x: 'pn' }, pid); return done('exists'); }
-          if (devs.size >= max) { say(l, { x: 'pn' }, pid); return done('full'); }
-          const ok = await confirm({ name: theirs.name }); if (fin) return;
-          if (!ok) { say(l, { x: 'pn' }, pid); return done('declined'); }
-          myR = rnd(16); mine = true; say(l, { x: 'pk', r: myR }, pid); return finalize();
+  // ---- pairing: runs over already open, encrypted links (right after a transfer, or in a code-only "add device" room) ----
+  // The two devices may see each other over two transports (BitTorrent and Nostr) and may notice them in a different order.
+  // So every message is sent on all open connections to that one peer and accepted from any of them.
+  function pairing({ confirm, wait = 6000, hold = 120000 }) {
+    let theirs = null, mine = false, myR = null, theirR = null, fin = false, finalizing = false, started = false, t1, t2, rep, resolveFn;
+    const conns = [], hooked = new Set(), trusted = new Set(), promise = new Promise(r => { resolveFn = r; });
+    const done = v => {
+      if (fin) return; fin = true; clearTimeout(t1); clearTimeout(t2); clearInterval(rep); resolveFn(v);
+      if (v === 'exists' || v === 'full' || v === 'declined') { // the other page may only start listening a moment later: keep telling it "no" for a few seconds
+        let n = 0; const tail = setInterval(() => { if (++n > 4) return clearInterval(tail); bcast({ x: 'pn' }); }, 1500); if (tail.unref) tail.unref();
+      }
+    };
+    const bcast = m => conns.forEach(c => say(c.l, m, c.pid));
+    const intro = () => bcast({ x: 'pq', id: me.id, name: myName(), pub: me.pub });
+    const finalize = async () => {
+      if (fin || finalizing || !mine || !theirR || !theirs) return; finalizing = true;
+      const [a, b] = me.id < theirs.id ? [myR, theirR] : [theirR, myR];
+      const secret = await sha('yt-secret|' + a + '|' + b), old = devs.get(theirs.id);
+      if (old) drop(old);
+      const rec = { id: theirs.id, name: theirs.name, pub: theirs.pub, secret, created: now(), last: now(), custom: false };
+      await save(rec); attach(rec); await saveIds(); join(devs.get(rec.id), dayOf(now())); emit();
+      done('saved');
+    };
+    const onMsg = async (c, m) => {
+      if (fin || !m || typeof m !== 'object') return;
+      if (m.x === 'pq') {
+        const pub = await checkPub(m.pub);
+        if (fin || !pub || typeof m.id !== 'string' || !ID.test(m.id) || m.id === me.id) return;
+        if (theirs) { if (theirs.id === m.id && theirs.pub.x === pub.x && theirs.pub.y === pub.y) trusted.add(c); return; }
+        theirs = { id: m.id, name: clean(m.name, 'Device'), pub }; trusted.add(c);
+        if (devs.has(theirs.id)) { bcast({ x: 'pn' }); return done('exists'); }
+        if (devs.size >= max) { bcast({ x: 'pn' }); return done('full'); }
+        Promise.resolve(confirm({ name: theirs.name })).then(ok => { // not awaited here, so a "no" from the other side is still noticed meanwhile
+          if (fin) return;
+          if (!ok) { bcast({ x: 'pn' }); return done('declined'); }
+          myR = rnd(16); mine = true; bcast({ x: 'pk', r: myR }); finalize();
+        }, () => done('declined'));
+        return;
+      }
+      if (!theirs || !trusted.has(c)) return;
+      if (m.x === 'pk' && typeof m.r === 'string' && ID.test(m.r)) { theirR = m.r; return finalize(); }
+      if (m.x === 'pn') done('declined');
+    };
+    return {
+      promise, end: done,
+      attach(l, pid) {
+        if (fin) return;
+        const c = { l, pid, q: Promise.resolve() }; conns.push(c);
+        if (!hooked.has(l)) { hooked.add(l); l.onCtl((m, p) => { const k = conns.find(x => x.l === l && x.pid === p); if (k) k.q = k.q.then(() => onMsg(k, m)).catch(() => {}); }); } // one handler per link, owned by this pairing
+        if (!started) {
+          started = true;
+          t1 = setTimeout(() => { if (!theirs) done('unsupported'); }, wait); // the other page does not offer saving devices
+          t2 = setTimeout(() => done('timeout'), hold);
+          rep = setInterval(() => { if (!theirs) intro(); }, 1500); // re-send until the other side is listening
         }
-        if (m.x === 'pk' && theirs && typeof m.r === 'string' && ID.test(m.r)) { theirR = m.r; return finalize(); }
-        if (m.x === 'pn') done('declined');
-      });
-      t1 = setTimeout(() => { if (!theirs) done('unsupported'); }, wait); // the other page does not offer saving devices
-      t2 = setTimeout(() => done('timeout'), hold);
-      intro(); rep = setInterval(() => { if (!theirs) intro(); }, 1500); // re-send until the other side is listening
-    });
+        say(l, { x: 'pq', id: me.id, name: myName(), pub: me.pub }, pid);
+      }
+    };
   }
-  function pairByCode(links, opts = {}) { // both devices open the same short-lived code room; the first to connect wins
-    let chosen = false, off = false, finish;
-    const promise = new Promise(r => { finish = r; });
+  function pair(l, pid, opts) { const P = pairing(opts); P.attach(l, pid); return P.promise; }
+  function pairByCode(links, opts = {}) { // both devices open the same short-lived code room
+    let off = false; const P = pairing({ wait: 20000, ...opts });
     const leaveAll = () => links.forEach(l => { try { l.leave(); } catch {} });
-    for (const l of links) l.onJoin(pid => {
-      if (chosen || off) return; chosen = true; links.filter(x => x !== l).forEach(x => { try { x.leave(); } catch {} });
-      pair(l, pid, { wait: 20000, ...opts }).then(r => { leaveAll(); finish(r); });
-    });
-    return { promise, stop: () => { off = true; leaveAll(); finish('stopped'); } };
+    for (const l of links) l.onJoin(pid => { if (!off) P.attach(l, pid); });
+    return { promise: P.promise.then(r => { leaveAll(); return r; }), stop: () => { off = true; P.end('stopped'); leaveAll(); } };
   }
 
   // ---- housekeeping ----

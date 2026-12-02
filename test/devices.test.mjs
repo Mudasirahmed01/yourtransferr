@@ -2,10 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDevices, memStore, roomName, dayOf } from '../src/devices.js';
 
+// a handler that throws or rejects is logged by a real transport, it does not crash anything
+const swallow = f => { try { const r = f(); if (r && r.catch) r.catch(() => {}); } catch {} };
 // ---- mock network: rooms of endpoints, ordered delivery, structured-clone like a real data channel ----
 function makeHub() {
   const eps = new Map(), rooms = new Map(); let n = 0;
-  const later = f => setTimeout(f, 0);
+  const JIT = +process.env.JIT || 0;
+  const later = (to, f) => { if (typeof to === 'function') { f = to; to = null; } if (!JIT || !to) return setTimeout(f, 0); to.q = (to.q || Promise.resolve()).then(() => new Promise(r => setTimeout(() => { try { f(); } finally { r(); } }, Math.random() * JIT))); };
   return {
     link(room) {
       const pid = 'peer' + (++n), ep = { pid, room, h: {}, alive: true };
@@ -13,12 +16,13 @@ function makeHub() {
       const set = rooms.get(room) || rooms.set(room, new Set()).get(room);
       const L = {
         name: 'mock',
-        ctl: async (m, to) => { const t = eps.get(to); if (!t || !t.alive) throw new Error('gone'); const c = structuredClone(m); later(() => t.h.ctl && t.h.ctl(c, pid)); },
-        blk: async (buf, to, md, prog) => { const t = eps.get(to); if (!t || !t.alive) throw new Error('gone'); const c = buf.slice(0), m = structuredClone(md); later(() => t.h.blk && t.h.blk(c, pid, m)); prog && prog(1); },
+        ctl: async (m, to) => { const t = eps.get(to); if (!t || !t.alive) return; // a message to a device that just left is simply lost
+         const c = structuredClone(m); later(t, () => swallow(() => t.h.ctl && t.h.ctl(c, pid))); },
+        blk: async (buf, to, md, prog) => { const t = eps.get(to); if (!t || !t.alive) throw new Error('gone'); const c = buf.slice(0), m = structuredClone(md); later(t, () => swallow(() => t.h.blk && t.h.blk(c, pid, m))); prog && prog(1); },
         onCtl: f => { ep.h.ctl = f; }, onBlk: f => { ep.h.blk = f; }, onJoin: f => { ep.h.join = f; }, onLeave: f => { ep.h.leave = f; },
-        leave: () => { if (!ep.alive) return; ep.alive = false; set.delete(ep); for (const o of set) later(() => o.h.leave && o.h.leave(pid)); }
+        leave: () => { if (!ep.alive) return; ep.alive = false; set.delete(ep); for (const o of set) later(o, () => swallow(() => o.h.leave && o.h.leave(pid))); }
       };
-      later(() => { for (const o of set) if (o !== ep) { o.h.join && o.h.join(pid); ep.h.join && ep.h.join(o.pid); } });
+      later(() => { for (const o of set) if (o !== ep) { later(o, () => swallow(() => o.h.join && o.h.join(pid))); later(ep, () => swallow(() => ep.h.join && ep.h.join(o.pid))); } });
       set.add(ep);
       return L;
     },
