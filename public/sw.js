@@ -1,4 +1,4 @@
-\// Your Transfer service worker. It does exactly one thing: it receives files or text that are shared TO the installed app
+// Your Transfer service worker. It does exactly one thing: it receives files or text that are shared TO the installed app
 // (Android: Share -> Your Transfer). Every other request goes straight to the network, untouched. Nothing is uploaded anywhere.
 const SHARE = '/share-target', BOX = 'yt-share';
 const go = path => Response.redirect(self.location.origin + path, 303);
